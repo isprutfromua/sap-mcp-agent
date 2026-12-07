@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { pathToFileURL } from 'node:url';
 import { selectTool } from './lib/selectTool';
+import type { PurchaseOrderStatus } from './types';
 import {
   getPurchaseOrder,
   getStockLevel,
@@ -65,9 +66,14 @@ function invokeTool(name: ToolName, input: Record<string, unknown>): ToolResult 
       return getStockLevel({ sku: String(input.sku ?? '') });
     case 'list_purchase_orders':
       return listPurchaseOrders({
-        status: input.status as Parameters<typeof listPurchaseOrders>[0]['status'],
+        status: input.status as PurchaseOrderStatus | undefined,
         limit: input.limit === undefined ? undefined : Number(input.limit),
       });
+    default:
+      return {
+        content: [{ type: 'text', text: `Unknown tool: ${String(name)}` }],
+        isError: true,
+      };
   }
 }
 
@@ -84,10 +90,11 @@ export async function runAgent(question: string, client?: MessagesClient): Promi
 
   if (!messagesClient) {
     const selection = selectTool(question);
+    const notice = 'Local demo mode: no ANTHROPIC_API_KEY.';
     if (!selection) {
-      return 'Ask a question about purchase orders or stock.';
+      return `${notice} Ask a question about purchase orders or stock.`;
     }
-    return invokeTool(selection.name, selection.input).content[0].text;
+    return `${notice} ${invokeTool(selection.name, selection.input).content[0].text}`;
   }
 
   const model = process.env.ANTHROPIC_MODEL ?? 'claude-haiku-5-5';

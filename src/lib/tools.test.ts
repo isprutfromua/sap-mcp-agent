@@ -67,3 +67,16 @@ describe('getStockLevel', () => {
     expect(result.content[0].text).toContain('SKU-1001');
   });
 });
+
+describe('invalid input objects', () => {
+  it('does not throw when the list input is missing', () => {
+    const result = listPurchaseOrders(undefined as unknown as { limit?: number });
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0].text)).toHaveLength(6);
+  });
+
+  it('returns a tool error when a lookup input is missing', () => {
+    expect(getPurchaseOrder(undefined as unknown as { id: string }).isError).toBe(true);
+    expect(getStockLevel(null as unknown as { sku: string }).isError).toBe(true);
+  });
+});

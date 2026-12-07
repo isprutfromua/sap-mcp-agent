@@ -16,6 +16,28 @@ describe('runAgent', () => {
     delete process.env.ANTHROPIC_API_KEY;
     const answer = await runAgent('stock SKU-1001');
     expect(answer).toContain('320');
+    expect(answer).toMatch(/demo/i);
+  });
+
+  it('does not throw when the model names an unknown tool', async () => {
+    const client: MessagesClient = {
+      messages: {
+        create: async (params: unknown) => {
+          const call = params as { messages: unknown[] };
+          if (call.messages.length === 1) {
+            return {
+              role: 'assistant',
+              stop_reason: 'tool_use',
+              content: [{ type: 'tool_use', id: 'tu_x', name: 'unknown_tool', input: {} }],
+            };
+          }
+          return { role: 'assistant', stop_reason: 'end_turn', content: [] };
+        },
+      },
+    };
+
+    const answer = await runAgent('anything', client);
+    expect(answer).toMatch(/Unknown tool/);
   });
 
   it('runs a tool-use loop with an injected messages client', async () => {

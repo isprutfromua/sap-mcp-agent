@@ -43,6 +43,22 @@ Set `ANTHROPIC_API_KEY` in your environment. The agent then runs a tool-use loop
 npm run start:agent -- "which orders are approved?"
 ```
 
+### Example dialogue
+
+> **User:** Which purchase orders are approved?
+> **Agent:** Calls `list_purchase_orders` with `status: "approved"` and returns PO-1001 and PO-1005.
+
+> **User:** How many steel brackets are on hand?
+> **Agent:** Calls `get_stock_level` with `sku: "SKU-1001"` and returns 320 pcs.
+
+## Skills demonstrated
+
+- TypeScript and Node.js with a typed repository layer over local data.
+- An MCP server over stdio with Zod input schemas and recoverable tool errors.
+- Anthropic function calling with a two-round tool loop and a key-free fallback.
+- Vitest unit tests and checks in GitHub Actions.
+- ERP domain mock data for purchase orders and stock.
+
 ## Related project
 
 The companion repository shows a Fiori-style UI over the same ERP domain: [fiori-orders-dashboard](https://github.com/isprutfromua/fiori-orders-dashboard).
