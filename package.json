@@ -1,0 +1,26 @@
+{
+  "name": "sap-mcp-agent",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && tsup src/server.ts src/agent.ts --format esm --out-dir dist --clean && cp -r src/data dist/data",
+    "test": "vitest run",
+    "start:mcp": "node dist/server.js",
+    "start:agent": "node dist/agent.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.0.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^5.0.0"
+  }
+}
